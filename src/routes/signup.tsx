@@ -34,7 +34,7 @@ function SignUp() {
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Account created! Welcome to Droplet.");
-    nav({ to: "/dashboard" });
+    window.location.href = "/dashboard";
   }
 
   return (
