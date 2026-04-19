@@ -1,1 +1,4 @@
 project_id = "qhuxpporxzeyaqtskkgf"
+
+[functions.generate-review]
+verify_jwt = true
