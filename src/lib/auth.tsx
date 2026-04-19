@@ -16,12 +16,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      setLoading(false);
-    });
+    // Restore session from storage FIRST so RLS-authenticated queries don't fire unauthenticated
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
+      setLoading(false);
+    });
+    // Then subscribe to subsequent changes (sign-in, sign-out, token refresh)
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s);
       setLoading(false);
     });
     return () => sub.subscription.unsubscribe();
