@@ -14,7 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      entries: {
+        Row: {
+          category: Database["public"]["Enums"]["entry_category"]
+          content: string
+          created_at: string
+          entry_date: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["entry_category"]
+          content: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["entry_category"]
+          content?: string
+          created_at?: string
+          entry_date?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reviews: {
+        Row: {
+          categories_filter: string[]
+          created_at: string
+          date_range_end: string
+          date_range_start: string
+          generated_text: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          categories_filter?: string[]
+          created_at?: string
+          date_range_end: string
+          date_range_start: string
+          generated_text: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          categories_filter?: string[]
+          created_at?: string
+          date_range_end?: string
+          date_range_start?: string
+          generated_text?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +82,12 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      entry_category:
+        | "leadership"
+        | "delivery"
+        | "collaboration"
+        | "learning"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +214,14 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      entry_category: [
+        "leadership",
+        "delivery",
+        "collaboration",
+        "learning",
+        "other",
+      ],
+    },
   },
 } as const
