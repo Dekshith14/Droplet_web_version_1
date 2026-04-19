@@ -27,10 +27,14 @@ function Login() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) return toast.error(error.message);
-    nav({ to: "/dashboard" });
+    if (data.session) {
+      toast.success("Welcome back!");
+      // Hard navigation ensures auth state is fully hydrated on dashboard
+      window.location.href = "/dashboard";
+    }
   }
 
   return (
