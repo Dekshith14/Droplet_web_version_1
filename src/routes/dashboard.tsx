@@ -28,6 +28,8 @@ const TAB_TO_PATH = {
   profile: "/dashboard/profile",
 } as const;
 
+type DashboardTab = keyof typeof TAB_TO_PATH;
+
 const NAV = [
   { id: "home", label: "Home", icon: Home, to: "/dashboard" },
   { id: "log", label: "Log", icon: NotebookPen, to: "/dashboard/log" },
@@ -50,7 +52,7 @@ function Dashboard() {
 
   useEffect(() => {
     if (tab && location.pathname === "/dashboard") {
-      nav({ to: TAB_TO_PATH[tab], replace: true });
+      nav({ to: TAB_TO_PATH[tab as DashboardTab], replace: true });
     }
   }, [location.pathname, nav, tab]);
 
