@@ -14,6 +14,10 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardReviewRouteImport } from './routes/dashboard.review'
+import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardLogRouteImport } from './routes/dashboard.log'
+import { Route as DashboardEntriesRouteImport } from './routes/dashboard.entries'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -40,40 +44,100 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardReviewRoute = DashboardReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardProfileRoute = DashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardLogRoute = DashboardLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardEntriesRoute = DashboardEntriesRouteImport.update({
+  id: '/entries',
+  path: '/entries',
+  getParentRoute: () => DashboardRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/entries': typeof DashboardEntriesRoute
+  '/dashboard/log': typeof DashboardLogRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/review': typeof DashboardReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/entries': typeof DashboardEntriesRoute
+  '/dashboard/log': typeof DashboardLogRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/review': typeof DashboardReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/dashboard': typeof DashboardRoute
+  '/dashboard': typeof DashboardRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/dashboard/entries': typeof DashboardEntriesRoute
+  '/dashboard/log': typeof DashboardLogRoute
+  '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/review': typeof DashboardReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dashboard' | '/how-it-works' | '/login' | '/signup'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/how-it-works'
+    | '/login'
+    | '/signup'
+    | '/dashboard/entries'
+    | '/dashboard/log'
+    | '/dashboard/profile'
+    | '/dashboard/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dashboard' | '/how-it-works' | '/login' | '/signup'
-  id: '__root__' | '/' | '/dashboard' | '/how-it-works' | '/login' | '/signup'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/how-it-works'
+    | '/login'
+    | '/signup'
+    | '/dashboard/entries'
+    | '/dashboard/log'
+    | '/dashboard/profile'
+    | '/dashboard/review'
+  id:
+    | '__root__'
+    | '/'
+    | '/dashboard'
+    | '/how-it-works'
+    | '/login'
+    | '/signup'
+    | '/dashboard/entries'
+    | '/dashboard/log'
+    | '/dashboard/profile'
+    | '/dashboard/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DashboardRoute: typeof DashboardRoute
+  DashboardRoute: typeof DashboardRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
@@ -116,12 +180,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/review': {
+      id: '/dashboard/review'
+      path: '/review'
+      fullPath: '/dashboard/review'
+      preLoaderRoute: typeof DashboardReviewRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/profile': {
+      id: '/dashboard/profile'
+      path: '/profile'
+      fullPath: '/dashboard/profile'
+      preLoaderRoute: typeof DashboardProfileRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/log': {
+      id: '/dashboard/log'
+      path: '/log'
+      fullPath: '/dashboard/log'
+      preLoaderRoute: typeof DashboardLogRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/entries': {
+      id: '/dashboard/entries'
+      path: '/entries'
+      fullPath: '/dashboard/entries'
+      preLoaderRoute: typeof DashboardEntriesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
+interface DashboardRouteChildren {
+  DashboardEntriesRoute: typeof DashboardEntriesRoute
+  DashboardLogRoute: typeof DashboardLogRoute
+  DashboardProfileRoute: typeof DashboardProfileRoute
+  DashboardReviewRoute: typeof DashboardReviewRoute
+}
+
+const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardEntriesRoute: DashboardEntriesRoute,
+  DashboardLogRoute: DashboardLogRoute,
+  DashboardProfileRoute: DashboardProfileRoute,
+  DashboardReviewRoute: DashboardReviewRoute,
+}
+
+const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
+  DashboardRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DashboardRoute: DashboardRoute,
+  DashboardRoute: DashboardRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
@@ -129,3 +239,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}
