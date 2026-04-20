@@ -30,6 +30,9 @@ export default function QuickLogForm({ onSaved }: { onSaved?: () => void }) {
       setJustSaved(true);
       setTimeout(() => setJustSaved(false), 1500);
       qc.invalidateQueries({ queryKey: ["entries"] });
+      qc.invalidateQueries({ queryKey: ["entries-today"] });
+      qc.invalidateQueries({ queryKey: ["entries-recent"] });
+      qc.invalidateQueries({ queryKey: ["streak"] });
       toast.success("Entry saved ✨");
       onSaved?.();
     },
