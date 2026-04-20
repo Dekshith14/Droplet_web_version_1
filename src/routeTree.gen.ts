@@ -10,8 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ReviewRouteImport } from './routes/review'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LogRouteImport } from './routes/log'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as EntriesRouteImport } from './routes/entries'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DashboardReviewRouteImport } from './routes/dashboard.review'
@@ -24,14 +28,34 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LogRoute = LogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntriesRoute = EntriesRouteImport.update({
+  id: '/entries',
+  path: '/entries',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -68,8 +92,12 @@ const DashboardEntriesRoute = DashboardEntriesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/log': typeof LogRoute
   '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
@@ -79,8 +107,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/log': typeof LogRoute
   '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
@@ -91,8 +123,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/log': typeof LogRoute
   '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
@@ -104,8 +140,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/dashboard'
+    | '/entries'
     | '/how-it-works'
+    | '/log'
     | '/login'
+    | '/profile'
+    | '/review'
     | '/signup'
     | '/dashboard/entries'
     | '/dashboard/log'
@@ -115,8 +155,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/dashboard'
+    | '/entries'
     | '/how-it-works'
+    | '/log'
     | '/login'
+    | '/profile'
+    | '/review'
     | '/signup'
     | '/dashboard/entries'
     | '/dashboard/log'
@@ -126,8 +170,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/dashboard'
+    | '/entries'
     | '/how-it-works'
+    | '/log'
     | '/login'
+    | '/profile'
+    | '/review'
     | '/signup'
     | '/dashboard/entries'
     | '/dashboard/log'
@@ -138,8 +186,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  EntriesRoute: typeof EntriesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LogRoute: typeof LogRoute
   LoginRoute: typeof LoginRoute
+  ProfileRoute: typeof ProfileRoute
+  ReviewRoute: typeof ReviewRoute
   SignupRoute: typeof SignupRoute
 }
 
@@ -152,6 +204,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -159,11 +225,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/log': {
+      id: '/log'
+      path: '/log'
+      fullPath: '/log'
+      preLoaderRoute: typeof LogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/how-it-works': {
       id: '/how-it-works'
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entries': {
+      id: '/entries'
+      path: '/entries'
+      fullPath: '/entries'
+      preLoaderRoute: typeof EntriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -232,19 +312,14 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  EntriesRoute: EntriesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LogRoute: LogRoute,
   LoginRoute: LoginRoute,
+  ProfileRoute: ProfileRoute,
+  ReviewRoute: ReviewRoute,
   SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
