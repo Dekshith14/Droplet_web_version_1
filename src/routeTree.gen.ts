@@ -17,11 +17,17 @@ import { Route as LogRouteImport } from './routes/log'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as EntriesRouteImport } from './routes/entries'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as DashboardReviewRouteImport } from './routes/dashboard.review'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardLogRouteImport } from './routes/dashboard.log'
 import { Route as DashboardEntriesRouteImport } from './routes/dashboard.entries'
+import { Route as AppTimelineRouteImport } from './routes/app.timeline'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppRecapRouteImport } from './routes/app.recap'
+import { Route as AppBehavioursRouteImport } from './routes/app.behaviours'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -63,10 +69,20 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
 } as any)
 const DashboardReviewRoute = DashboardReviewRouteImport.update({
   id: '/review',
@@ -88,9 +104,30 @@ const DashboardEntriesRoute = DashboardEntriesRouteImport.update({
   path: '/entries',
   getParentRoute: () => DashboardRoute,
 } as any)
+const AppTimelineRoute = AppTimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRecapRoute = AppRecapRouteImport.update({
+  id: '/recap',
+  path: '/recap',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBehavioursRoute = AppBehavioursRouteImport.update({
+  id: '/behaviours',
+  path: '/behaviours',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -99,10 +136,15 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/app/behaviours': typeof AppBehavioursRoute
+  '/app/recap': typeof AppRecapRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/timeline': typeof AppTimelineRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/review': typeof DashboardReviewRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -114,14 +156,20 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/app/behaviours': typeof AppBehavioursRoute
+  '/app/recap': typeof AppRecapRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/timeline': typeof AppTimelineRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/review': typeof DashboardReviewRoute
+  '/app': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/app': typeof AppRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -130,15 +178,21 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/app/behaviours': typeof AppBehavioursRoute
+  '/app/recap': typeof AppRecapRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/timeline': typeof AppTimelineRoute
   '/dashboard/entries': typeof DashboardEntriesRoute
   '/dashboard/log': typeof DashboardLogRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/review': typeof DashboardReviewRoute
+  '/app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/app'
     | '/dashboard'
     | '/entries'
     | '/how-it-works'
@@ -147,10 +201,15 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/app/behaviours'
+    | '/app/recap'
+    | '/app/settings'
+    | '/app/timeline'
     | '/dashboard/entries'
     | '/dashboard/log'
     | '/dashboard/profile'
     | '/dashboard/review'
+    | '/app/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -162,13 +221,19 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/app/behaviours'
+    | '/app/recap'
+    | '/app/settings'
+    | '/app/timeline'
     | '/dashboard/entries'
     | '/dashboard/log'
     | '/dashboard/profile'
     | '/dashboard/review'
+    | '/app'
   id:
     | '__root__'
     | '/'
+    | '/app'
     | '/dashboard'
     | '/entries'
     | '/how-it-works'
@@ -177,14 +242,20 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/app/behaviours'
+    | '/app/recap'
+    | '/app/settings'
+    | '/app/timeline'
     | '/dashboard/entries'
     | '/dashboard/log'
     | '/dashboard/profile'
     | '/dashboard/review'
+    | '/app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
   DashboardRoute: typeof DashboardRouteWithChildren
   EntriesRoute: typeof EntriesRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -253,12 +324,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
     '/dashboard/review': {
       id: '/dashboard/review'
@@ -288,8 +373,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardEntriesRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/app/timeline': {
+      id: '/app/timeline'
+      path: '/timeline'
+      fullPath: '/app/timeline'
+      preLoaderRoute: typeof AppTimelineRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/recap': {
+      id: '/app/recap'
+      path: '/recap'
+      fullPath: '/app/recap'
+      preLoaderRoute: typeof AppRecapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/behaviours': {
+      id: '/app/behaviours'
+      path: '/behaviours'
+      fullPath: '/app/behaviours'
+      preLoaderRoute: typeof AppBehavioursRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
+
+interface AppRouteChildren {
+  AppBehavioursRoute: typeof AppBehavioursRoute
+  AppRecapRoute: typeof AppRecapRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppTimelineRoute: typeof AppTimelineRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppBehavioursRoute: AppBehavioursRoute,
+  AppRecapRoute: AppRecapRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppTimelineRoute: AppTimelineRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface DashboardRouteChildren {
   DashboardEntriesRoute: typeof DashboardEntriesRoute
@@ -311,6 +442,7 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
   DashboardRoute: DashboardRouteWithChildren,
   EntriesRoute: EntriesRoute,
   HowItWorksRoute: HowItWorksRoute,
