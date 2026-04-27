@@ -1,11 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import ProfileView from "@/features/dashboard/ProfileView";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/dashboard/profile")({
-  component: ProfilePage,
-  head: () => ({ meta: [{ title: "Profile — Droplet" }] }),
+  beforeLoad: () => { throw redirect({ to: "/app/settings" }); },
 });
-
-function ProfilePage() {
-  return <ProfileView />;
-}

@@ -74,6 +74,39 @@ export type Database = {
         }
         Relationships: []
       }
+      targets: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          timeframe: string | null
+          title: string
+          type: Database["public"]["Enums"]["target_type"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          timeframe?: string | null
+          title: string
+          type?: Database["public"]["Enums"]["target_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          timeframe?: string | null
+          title?: string
+          type?: Database["public"]["Enums"]["target_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -87,6 +120,12 @@ export type Database = {
         | "delivery"
         | "collaboration"
         | "learning"
+        | "other"
+      target_type:
+        | "annual_goal"
+        | "quarterly_goal"
+        | "project"
+        | "skill"
         | "other"
     }
     CompositeTypes: {
@@ -220,6 +259,13 @@ export const Constants = {
         "delivery",
         "collaboration",
         "learning",
+        "other",
+      ],
+      target_type: [
+        "annual_goal",
+        "quarterly_goal",
+        "project",
+        "skill",
         "other",
       ],
     },

@@ -1,11 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import LogView from "@/features/dashboard/LogView";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/dashboard/log")({
-  component: LogPage,
-  head: () => ({ meta: [{ title: "Log Today — Droplet" }] }),
+  beforeLoad: () => { throw redirect({ to: "/app" }); },
 });
-
-function LogPage() {
-  return <LogView />;
-}
