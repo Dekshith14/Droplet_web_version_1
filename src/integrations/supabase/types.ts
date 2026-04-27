@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      behaviours: {
+        Row: {
+          bad_description: string | null
+          created_at: string
+          excelling_description: string | null
+          expected_description: string | null
+          good_description: string | null
+          id: string
+          leading_description: string | null
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bad_description?: string | null
+          created_at?: string
+          excelling_description?: string | null
+          expected_description?: string | null
+          good_description?: string | null
+          id?: string
+          leading_description?: string | null
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bad_description?: string | null
+          created_at?: string
+          excelling_description?: string | null
+          expected_description?: string | null
+          good_description?: string | null
+          id?: string
+          leading_description?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       entries: {
         Row: {
           category: Database["public"]["Enums"]["entry_category"]
@@ -39,6 +78,51 @@ export type Database = {
           created_at?: string
           entry_date?: string
           id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          company: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          input_language: string
+          job_title: string | null
+          output_language: string
+          recap_reminder_day: string
+          recap_reminder_enabled: boolean
+          recap_reminder_time: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          input_language?: string
+          job_title?: string | null
+          output_language?: string
+          recap_reminder_day?: string
+          recap_reminder_enabled?: boolean
+          recap_reminder_time?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          input_language?: string
+          job_title?: string | null
+          output_language?: string
+          recap_reminder_day?: string
+          recap_reminder_enabled?: boolean
+          recap_reminder_time?: string
           updated_at?: string
           user_id?: string
         }
@@ -107,6 +191,33 @@ export type Database = {
         }
         Relationships: []
       }
+      teams: {
+        Row: {
+          company: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -127,6 +238,9 @@ export type Database = {
         | "project"
         | "skill"
         | "other"
+        | "okr"
+        | "rock"
+        | "kpi"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -267,6 +381,9 @@ export const Constants = {
         "project",
         "skill",
         "other",
+        "okr",
+        "rock",
+        "kpi",
       ],
     },
   },
