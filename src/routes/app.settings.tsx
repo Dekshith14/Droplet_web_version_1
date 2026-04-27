@@ -658,7 +658,16 @@ function useProfile() {
   });
 
   const update = useMutation({
-    mutationFn: async (patch: Record<string, any>) => {
+    mutationFn: async (patch: Partial<{
+      display_name: string | null;
+      job_title: string | null;
+      company: string | null;
+      input_language: string;
+      output_language: string;
+      recap_reminder_enabled: boolean;
+      recap_reminder_day: string;
+      recap_reminder_time: string;
+    }>) => {
       const { error } = await supabase
         .from("profiles")
         .update(patch)
