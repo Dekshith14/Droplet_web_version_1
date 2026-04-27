@@ -50,7 +50,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/app/settings")({
   component: SettingsPage,
-  validateSearch: (s: Record<string, unknown>) => ({
+  validateSearch: (s: Record<string, unknown>): { tab?: string } => ({
     tab: typeof s.tab === "string" ? s.tab : undefined,
   }),
   head: () => ({ meta: [{ title: "Settings — Droplet" }] }),
