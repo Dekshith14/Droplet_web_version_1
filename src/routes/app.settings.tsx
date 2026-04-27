@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,15 +9,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Target, Plus, Trash2, Sun, Moon, LogOut, Mail, ExternalLink } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Target,
+  Plus,
+  Trash2,
+  Sun,
+  Moon,
+  LogOut,
+  LifeBuoy,
+  Mail,
+  ArrowRight,
+  Lightbulb,
+  KeyRound,
+  Users,
+  Mic,
+  Type as TypeIcon,
+  Info,
+  ChevronDown,
+  ChevronUp,
+  User,
+} from "lucide-react";
 import { toast } from "sonner";
-import { format, parseISO } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/app/settings")({
   component: SettingsPage,
+  validateSearch: (s: Record<string, unknown>) => ({
+    tab: typeof s.tab === "string" ? s.tab : undefined,
+  }),
   head: () => ({ meta: [{ title: "Settings — Droplet" }] }),
 });
 
@@ -25,22 +60,38 @@ const TABS = ["Targets", "Behaviours", "Team", "Preferences", "Profile", "Help"]
 type Tab = typeof TABS[number];
 
 function SettingsPage() {
-  const [tab, setTab] = useState<Tab>("Targets");
+  const search = useSearch({ from: "/app/settings" }) as { tab?: string };
+  const initial: Tab =
+    (TABS.find(t => t.toLowerCase() === (search.tab ?? "").toLowerCase()) as Tab) ??
+    (search.tab === "tips" ? "Help" : "Targets");
+  const [tab, setTab] = useState<Tab>(initial);
+
+  useEffect(() => {
+    if (search.tab) {
+      const match = TABS.find(t => t.toLowerCase() === search.tab!.toLowerCase());
+      if (match) setTab(match);
+      else if (search.tab === "tips") setTab("Help");
+    }
+  }, [search.tab]);
 
   return (
     <div className="space-y-6">
       <h1 className="font-serif text-3xl font-bold sm:text-4xl">Settings</h1>
 
-      <div className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-        {TABS.map(t => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium tap ${tab === t ? "bg-card shadow-soft" : "text-muted-foreground"}`}
-          >
-            {t}
-          </button>
-        ))}
+      <div className="-mx-4 flex justify-center gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <div className="inline-flex rounded-full bg-card/60 p-1 shadow-soft">
+          {TABS.map(t => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`shrink-0 rounded-full px-4 py-1.5 text-sm font-medium tap transition ${
+                tab === t ? "bg-card text-foreground shadow-soft" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
       </div>
 
       {tab === "Targets" && <TargetsTab />}
@@ -53,8 +104,15 @@ function SettingsPage() {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* TARGETS                                                            */
+/* ------------------------------------------------------------------ */
+
 const TARGET_TYPES = [
   { value: "annual_goal", label: "Annual Goal" },
+  { value: "okr", label: "OKR" },
+  { value: "rock", label: "Rock" },
+  { value: "kpi", label: "KPI" },
   { value: "quarterly_goal", label: "Quarterly Goal" },
   { value: "project", label: "Project" },
   { value: "skill", label: "Skill" },
@@ -65,6 +123,7 @@ function TargetsTab() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"type" | "voice">("type");
   const [type, setType] = useState("annual_goal");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -73,12 +132,20 @@ function TargetsTab() {
   const { data, isLoading } = useQuery({
     queryKey: ["targets", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("targets").select("*").eq("user_id", user!.id).order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("targets")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
+
+  const reset = () => {
+    setTitle(""); setDescription(""); setTimeframe(""); setType("annual_goal"); setMode("type");
+  };
 
   const add = useMutation({
     mutationFn: async () => {
@@ -93,7 +160,7 @@ function TargetsTab() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["targets"] });
-      setOpen(false); setTitle(""); setDescription(""); setTimeframe(""); setType("annual_goal");
+      setOpen(false); reset();
       toast.success("Target added");
     },
     onError: (e: any) => toast.error(e.message ?? "Failed"),
@@ -104,22 +171,76 @@ function TargetsTab() {
       const { error } = await supabase.from("targets").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["targets"] }); toast.success("Removed"); },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["targets"] });
+      toast.success("Removed");
+    },
   });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">Your Targets</p>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
           <DialogTrigger asChild>
-            <Button size="sm" className="rounded-full"><Plus className="mr-1 h-4 w-4" /> Add target</Button>
+            <Button size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90">
+              <Plus className="mr-1 h-4 w-4" /> Add target
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="font-serif text-2xl">Add Target</DialogTitle>
             </DialogHeader>
+
+            {/* Type / Voice toggle */}
+            <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => setMode("type")}
+                className={`flex items-center justify-center gap-2 rounded-full py-2 text-sm font-medium transition ${
+                  mode === "type" ? "bg-background shadow-soft" : "text-muted-foreground"
+                }`}
+              >
+                <TypeIcon className="h-4 w-4" /> Type
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("voice")}
+                className={`flex items-center justify-center gap-2 rounded-full py-2 text-sm font-medium transition ${
+                  mode === "voice" ? "bg-background shadow-soft" : "text-muted-foreground"
+                }`}
+              >
+                <Mic className="h-4 w-4" /> Voice
+              </button>
+            </div>
+
             <form onSubmit={e => { e.preventDefault(); if (title.trim()) add.mutate(); }} className="space-y-4">
+              {mode === "voice" ? (
+                <div className="flex flex-col items-center justify-center gap-3 py-6">
+                  <button
+                    type="button"
+                    onClick={() => { setMode("type"); toast.info("Voice coming soon — type your target below."); }}
+                    className="flex h-16 w-16 items-center justify-center rounded-full bg-foreground text-background shadow-soft tap"
+                    aria-label="Record"
+                  >
+                    <Mic className="h-6 w-6" />
+                  </button>
+                  <p className="text-sm text-muted-foreground">Tap to describe your target</p>
+                </div>
+              ) : (
+                <div>
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    value={title}
+                    onChange={e => setTitle(e.target.value)}
+                    placeholder="e.g., Increase revenue by 20%"
+                    className="mt-1.5"
+                    required
+                  />
+                </div>
+              )}
+
               <div>
                 <Label>Type</Label>
                 <Select value={type} onValueChange={setType}>
@@ -129,21 +250,40 @@ function TargetsTab() {
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <Label htmlFor="title">Title</Label>
-                <Input id="title" value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g., Increase revenue by 20%" className="mt-1.5" required />
-              </div>
+
               <div>
                 <Label htmlFor="desc">Description</Label>
-                <Textarea id="desc" value={description} onChange={e => setDescription(e.target.value)} placeholder="Add more details about this target…" className="mt-1.5 min-h-[90px]" />
+                <Textarea
+                  id="desc"
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  placeholder="Add more details about this target…"
+                  className="mt-1.5 min-h-[90px]"
+                />
               </div>
+
               <div>
                 <Label htmlFor="tf">Timeframe (optional)</Label>
-                <Input id="tf" value={timeframe} onChange={e => setTimeframe(e.target.value)} placeholder="e.g., Q1 2026, FY 2026" className="mt-1.5" />
+                <Input
+                  id="tf"
+                  value={timeframe}
+                  onChange={e => setTimeframe(e.target.value)}
+                  placeholder="e.g., Q1 2026, FY 2026"
+                  className="mt-1.5"
+                />
               </div>
+
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-full">Cancel</Button>
-                <Button type="submit" disabled={!title.trim() || add.isPending} className="rounded-full">Add Target</Button>
+                <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-full">
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={!title.trim() || add.isPending}
+                  className="rounded-full bg-foreground text-background hover:bg-foreground/90"
+                >
+                  Add Target
+                </Button>
               </DialogFooter>
             </form>
           </DialogContent>
@@ -157,7 +297,9 @@ function TargetsTab() {
           <Target className="mx-auto h-7 w-7 text-muted-foreground" />
           <p className="mt-3 text-sm">Track progress toward your targets by adding them here.</p>
           <p className="text-xs text-muted-foreground">You can type or speak, whatever feels easier.</p>
-          <Button onClick={() => setOpen(true)} className="mt-4 rounded-full bg-foreground text-background hover:bg-foreground/90">Add Your First Target</Button>
+          <Button onClick={() => setOpen(true)} className="mt-4 rounded-full bg-foreground text-background hover:bg-foreground/90">
+            Add Your First Target
+          </Button>
         </div>
       )}
 
@@ -167,14 +309,17 @@ function TargetsTab() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-xs">
                 <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary">
-                  {TARGET_TYPES.find(x => x.value === t.type)?.label}
+                  {TARGET_TYPES.find(x => x.value === t.type)?.label ?? t.type}
                 </span>
                 {t.timeframe && <span className="text-muted-foreground">{t.timeframe}</span>}
               </div>
               <p className="mt-2 text-sm font-medium">{t.title}</p>
               {t.description && <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>}
             </div>
-            <button onClick={() => del.mutate(t.id)} className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+            <button
+              onClick={() => del.mutate(t.id)}
+              className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            >
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
@@ -184,88 +329,613 @@ function TargetsTab() {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* BEHAVIOURS                                                         */
+/* ------------------------------------------------------------------ */
+
 function BehavioursTab() {
-  const items = [
-    { name: "Ownership", body: "Take responsibility for outcomes." },
-    { name: "Collaboration", body: "Work effectively across teams." },
-    { name: "Communication", body: "Share clear, timely updates." },
-    { name: "Customer Focus", body: "Connect work to user value." },
-    { name: "Continuous Improvement", body: "Reflect, learn, iterate." },
-  ];
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+
+  const [name, setName] = useState("");
+  const [good, setGood] = useState("");
+  const [expected, setExpected] = useState("");
+  const [leading, setLeading] = useState("");
+  const [excelling, setExcelling] = useState("");
+  const [bad, setBad] = useState("");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["behaviours", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("behaviours")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const reset = () => {
+    setName(""); setGood(""); setExpected(""); setLeading(""); setExcelling(""); setBad(""); setAdvancedOpen(false);
+  };
+
+  const add = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("behaviours").insert({
+        user_id: user!.id,
+        name: name.trim(),
+        good_description: good.trim() || null,
+        expected_description: expected.trim() || null,
+        leading_description: leading.trim() || null,
+        excelling_description: excelling.trim() || null,
+        bad_description: bad.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["behaviours"] });
+      setOpen(false); reset();
+      toast.success("Behaviour added");
+    },
+    onError: (e: any) => toast.error(e.message ?? "Failed"),
+  });
+
+  const del = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("behaviours").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["behaviours"] });
+      toast.success("Removed");
+    },
+  });
+
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">These are the behaviours Droplet looks for in your entries.</p>
-      {items.map(b => (
-        <div key={b.name} className="rounded-2xl border border-border bg-card p-4 shadow-soft">
-          <p className="text-sm font-semibold">{b.name}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{b.body}</p>
-        </div>
-      ))}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold">Your Behaviours</p>
+        <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
+          <DialogTrigger asChild>
+            <Button size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90">
+              <Plus className="mr-1 h-4 w-4" /> Add behaviour
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-h-[85vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-serif text-2xl">Add Behaviour</DialogTitle>
+            </DialogHeader>
+
+            <form onSubmit={e => { e.preventDefault(); if (name.trim()) add.mutate(); }} className="space-y-4">
+              <div>
+                <Label htmlFor="bname">Name</Label>
+                <Input
+                  id="bname"
+                  value={name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder="e.g., Ownership, Customer Focus"
+                  className="mt-1.5"
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="bgood">What good looks like</Label>
+                <Textarea
+                  id="bgood"
+                  value={good}
+                  onChange={e => setGood(e.target.value)}
+                  placeholder="Describe the behaviour when demonstrated well…"
+                  className="mt-1.5 min-h-[90px]"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setAdvancedOpen(v => !v)}
+                className="flex w-full items-center justify-between rounded-md border border-border bg-card/50 px-3 py-2 text-sm text-muted-foreground"
+              >
+                Advanced levels (optional)
+                {advancedOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
+
+              {advancedOpen && (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="bexp">Expected</Label>
+                    <Textarea id="bexp" value={expected} onChange={e => setExpected(e.target.value)} placeholder="What meeting expectations looks like…" className="mt-1.5 min-h-[80px]" />
+                  </div>
+                  <div>
+                    <Label htmlFor="blead">Leading</Label>
+                    <Textarea id="blead" value={leading} onChange={e => setLeading(e.target.value)} placeholder="What exceeding expectations looks like…" className="mt-1.5 min-h-[80px]" />
+                  </div>
+                  <div>
+                    <Label htmlFor="bexc">Excelling</Label>
+                    <Textarea id="bexc" value={excelling} onChange={e => setExcelling(e.target.value)} placeholder="What outstanding performance looks like…" className="mt-1.5 min-h-[80px]" />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <Label htmlFor="bbad">What bad looks like</Label>
+                <Textarea id="bbad" value={bad} onChange={e => setBad(e.target.value)} placeholder="What poor demonstration looks like…" className="mt-1.5 min-h-[80px]" />
+              </div>
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setOpen(false)} className="rounded-full">Cancel</Button>
+                <Button type="submit" disabled={!name.trim() || add.isPending} className="rounded-full bg-foreground text-background hover:bg-foreground/90">
+                  Add Behaviour
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        These are the behaviours Droplet looks for in your entries. Add your own to customise patterns analysis.
+      </p>
+
+      {/* Built-in defaults */}
+      <div className="space-y-2">
+        {[
+          { name: "Ownership", body: "Take responsibility for outcomes." },
+          { name: "Collaboration", body: "Work effectively across teams." },
+          { name: "Communication", body: "Share clear, timely updates." },
+          { name: "Customer Focus", body: "Connect work to user value." },
+          { name: "Continuous Improvement", body: "Reflect, learn, iterate." },
+        ].map(b => (
+          <div key={b.name} className="rounded-2xl border border-border bg-card p-4 shadow-soft">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-semibold">{b.name}</p>
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] uppercase tracking-wide text-muted-foreground">Default</span>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">{b.body}</p>
+          </div>
+        ))}
+      </div>
+
+      {isLoading && <Skeleton className="h-24 rounded-2xl" />}
+
+      <div className="space-y-2">
+        {data?.map(b => (
+          <div key={b.id} className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{b.name}</p>
+              {b.good_description && <p className="mt-1 text-sm text-muted-foreground">{b.good_description}</p>}
+            </div>
+            <button onClick={() => del.mutate(b.id)} className="rounded-full p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* TEAM                                                               */
+/* ------------------------------------------------------------------ */
+
 function TeamTab() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+
+  const { data: team } = useQuery({
+    queryKey: ["team", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("teams")
+        .select("*")
+        .eq("owner_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const create = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("teams").insert({
+        owner_id: user!.id,
+        name: name.trim(),
+        company: company.trim() || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["team"] });
+      setName(""); setCompany("");
+      toast.success("Team created");
+    },
+    onError: (e: any) => toast.error(e.message ?? "Failed"),
+  });
+
+  if (team) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+            <Users className="h-5 w-5 text-muted-foreground" />
+          </div>
+          <div>
+            <p className="font-serif text-lg font-bold">{team.name}</p>
+            {team.company && <p className="text-sm text-muted-foreground">{team.company}</p>}
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">Invite team members soon — coming in a follow-up.</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center">
-      <p className="text-3xl">👥</p>
-      <p className="mt-3 text-sm font-medium">Team features coming soon</p>
-      <p className="text-xs text-muted-foreground">Share recaps with your manager and request peer feedback.</p>
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
+          <Users className="h-5 w-5 text-muted-foreground" />
+        </div>
+        <div>
+          <p className="font-serif text-xl font-bold">Create a Team</p>
+          <p className="text-sm text-muted-foreground">Set up a team workspace to share behaviour frameworks and insights.</p>
+        </div>
+      </div>
+
+      <form
+        onSubmit={(e) => { e.preventDefault(); if (name.trim()) create.mutate(); }}
+        className="mt-5 space-y-4"
+      >
+        <div>
+          <Label htmlFor="tname">Team name</Label>
+          <Input id="tname" value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Product Team" className="mt-1.5" required />
+        </div>
+        <div>
+          <Label htmlFor="tco">Company</Label>
+          <Input id="tco" value={company} onChange={e => setCompany(e.target.value)} placeholder="e.g. Acme Inc" className="mt-1.5" />
+        </div>
+        <Button
+          type="submit"
+          disabled={!name.trim() || create.isPending}
+          className="rounded-md bg-muted-foreground/60 text-background hover:bg-foreground"
+        >
+          Create Team
+        </Button>
+      </form>
     </div>
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* PREFERENCES                                                        */
+/* ------------------------------------------------------------------ */
+
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "es", label: "Spanish" },
+  { value: "fr", label: "French" },
+  { value: "de", label: "German" },
+  { value: "pt", label: "Portuguese" },
+  { value: "hi", label: "Hindi" },
+  { value: "zh", label: "Chinese" },
+  { value: "ja", label: "Japanese" },
+];
+
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const TIMES = ["08:00", "09:00", "12:00", "15:00", "17:00", "18:00", "19:00", "20:00"];
+
+function useProfile() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+
+  const query = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        const { data: created, error: insertError } = await supabase
+          .from("profiles")
+          .insert({ user_id: user!.id })
+          .select()
+          .single();
+        if (insertError) throw insertError;
+        return created;
+      }
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const update = useMutation({
+    mutationFn: async (patch: Record<string, any>) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update(patch)
+        .eq("user_id", user!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["profile"] }),
+    onError: (e: any) => toast.error(e.message ?? "Failed"),
+  });
+
+  return { ...query, update };
 }
 
 function PreferencesTab() {
   const { theme, toggle } = useTheme();
+  const { data: profile, update } = useProfile();
+
+  if (!profile) return <Skeleton className="h-64 rounded-2xl" />;
+
+  const formatTime = (t: string) => {
+    const [h, m] = t.split(":");
+    const hh = parseInt(h, 10);
+    const ampm = hh >= 12 ? "PM" : "AM";
+    const h12 = hh % 12 === 0 ? 12 : hh % 12;
+    return `${h12}:${m} ${ampm}`;
+  };
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-semibold">Appearance</p>
-          <p className="text-xs text-muted-foreground">Choose light or dark mode.</p>
+    <div className="space-y-3">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <p className="font-serif text-lg font-bold">Your language</p>
+        <p className="text-sm text-muted-foreground">The language you speak or write your entries in</p>
+        <Select value={profile.input_language} onValueChange={(v) => update.mutate({ input_language: v })}>
+          <SelectTrigger className="mt-3 w-full max-w-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {LANGUAGES.map(l => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <p className="font-serif text-lg font-bold">Output language</p>
+        <p className="text-sm text-muted-foreground">Summaries, recaps and reviews will use this language</p>
+        <Select value={profile.output_language} onValueChange={(v) => update.mutate({ output_language: v })}>
+          <SelectTrigger className="mt-3 w-full max-w-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {LANGUAGES.map(l => <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-serif text-lg font-bold">Weekly Recap Reminder</p>
+            <p className="text-sm text-muted-foreground">Get reminded to generate your weekly recap</p>
+          </div>
+          <Switch
+            checked={profile.recap_reminder_enabled}
+            onCheckedChange={(v) => update.mutate({ recap_reminder_enabled: v })}
+          />
         </div>
-        <Button variant="outline" size="sm" onClick={toggle} className="rounded-full">
-          {theme === "dark" ? <><Sun className="mr-1 h-4 w-4" /> Light</> : <><Moon className="mr-1 h-4 w-4" /> Dark</>}
+        {profile.recap_reminder_enabled && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Remind me on</span>
+            <Select value={profile.recap_reminder_day} onValueChange={(v) => update.mutate({ recap_reminder_day: v })}>
+              <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {DAYS.map(d => <SelectItem key={d} value={d}>{d[0].toUpperCase() + d.slice(1)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <span className="text-muted-foreground">at</span>
+            <Select value={profile.recap_reminder_time} onValueChange={(v) => update.mutate({ recap_reminder_time: v })}>
+              <SelectTrigger className="w-28"><SelectValue>{formatTime(profile.recap_reminder_time)}</SelectValue></SelectTrigger>
+              <SelectContent>
+                {TIMES.map(t => <SelectItem key={t} value={t}>{formatTime(t)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-serif text-lg font-bold">Appearance</p>
+            <p className="text-sm text-muted-foreground">Choose light or dark mode.</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={toggle} className="rounded-full">
+            {theme === "dark" ? <><Sun className="mr-1 h-4 w-4" /> Light</> : <><Moon className="mr-1 h-4 w-4" /> Dark</>}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* PROFILE                                                            */
+/* ------------------------------------------------------------------ */
+
+function ProfileTab() {
+  const { user, signOut } = useAuth();
+  const { data: profile, update } = useProfile();
+  const [name, setName] = useState("");
+  const [job, setJob] = useState("");
+  const [co, setCo] = useState("");
+  const [aiUsage, setAiUsage] = useState<number>(0);
+
+  useEffect(() => {
+    if (profile) {
+      setName(profile.display_name ?? user?.email?.split("@")[0] ?? "");
+      setJob(profile.job_title ?? "");
+      setCo(profile.company ?? "");
+    }
+  }, [profile, user]);
+
+  // AI usage = number of reviews generated this week
+  useEffect(() => {
+    if (!user) return;
+    const since = new Date();
+    since.setDate(since.getDate() - 7);
+    supabase
+      .from("reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", since.toISOString())
+      .then(({ count }) => setAiUsage(count ?? 0));
+  }, [user]);
+
+  const save = () => {
+    update.mutate(
+      { display_name: name.trim() || null, job_title: job.trim() || null, company: co.trim() || null },
+      { onSuccess: () => toast.success("Profile saved") },
+    );
+  };
+
+  const changePassword = async () => {
+    if (!user?.email) return;
+    const { error } = await supabase.auth.resetPasswordForEmail(user.email);
+    if (error) toast.error(error.message);
+    else toast.success("Password reset email sent");
+  };
+
+  const deleteData = async () => {
+    if (!user) return;
+    if (!confirm("This will permanently remove your entries, reviews, targets, behaviours and team. Continue?")) return;
+    await Promise.all([
+      supabase.from("entries").delete().eq("user_id", user.id),
+      supabase.from("reviews").delete().eq("user_id", user.id),
+      supabase.from("targets").delete().eq("user_id", user.id),
+      supabase.from("behaviours").delete().eq("user_id", user.id),
+      supabase.from("teams").delete().eq("owner_id", user.id),
+    ]);
+    toast.success("Your data has been removed");
+  };
+
+  const initial = (name || user?.email || "?")[0].toUpperCase();
+  const usagePct = Math.min(100, (aiUsage / 10) * 100);
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-12 w-12 bg-muted">
+            <AvatarFallback className="bg-muted text-muted-foreground"><User className="h-5 w-5" /></AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <p className="truncate font-serif text-lg font-bold">{name || "—"}</p>
+            <p className="truncate text-sm text-muted-foreground">{user?.email}</p>
+          </div>
+        </div>
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs">
+            <span className="flex items-center gap-1 text-muted-foreground">
+              AI usage this week <Info className="h-3 w-3" />
+            </span>
+            <span className="text-muted-foreground">{aiUsage}/10</span>
+          </div>
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${usagePct}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div>
+          <Label htmlFor="pname">Name</Label>
+          <Input id="pname" value={name} onChange={e => setName(e.target.value)} className="mt-1.5" />
+        </div>
+        <div>
+          <Label htmlFor="pjob">Job title</Label>
+          <Input id="pjob" value={job} onChange={e => setJob(e.target.value)} className="mt-1.5" />
+        </div>
+        <div>
+          <Label htmlFor="pco">Company</Label>
+          <Input id="pco" value={co} onChange={e => setCo(e.target.value)} className="mt-1.5" />
+        </div>
+        <Button onClick={save} className="rounded-md bg-foreground text-background hover:bg-foreground/90">
+          Save Changes
+        </Button>
+      </div>
+
+      <div className="space-y-2 border-t border-border pt-4">
+        <Button onClick={changePassword} variant="outline" className="w-full justify-start rounded-md">
+          <KeyRound className="mr-2 h-4 w-4" /> Change password
+        </Button>
+        <Button onClick={signOut} variant="outline" className="w-full justify-start rounded-md">
+          <LogOut className="mr-2 h-4 w-4" /> Sign Out
+        </Button>
+        <Button
+          onClick={deleteData}
+          variant="outline"
+          className="w-full justify-start rounded-md border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        >
+          <Trash2 className="mr-2 h-4 w-4" /> Delete My Data
         </Button>
       </div>
     </div>
   );
 }
 
-function ProfileTab() {
-  const { user, signOut } = useAuth();
-  const initial = user?.email?.[0]?.toUpperCase() ?? "?";
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft">
-        <Avatar className="h-14 w-14 bg-gradient-brand text-primary-foreground">
-          <AvatarFallback className="bg-gradient-brand text-primary-foreground">{initial}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{user?.email}</p>
-          <p className="text-xs text-muted-foreground">
-            Member since {user?.created_at ? format(parseISO(user.created_at), "MMM d, yyyy") : "—"}
-          </p>
-        </div>
-      </div>
-      <Button onClick={signOut} variant="outline" className="w-full rounded-full">
-        <LogOut className="mr-2 h-4 w-4" /> Sign out
-      </Button>
-    </div>
-  );
-}
+/* ------------------------------------------------------------------ */
+/* HELP                                                               */
+/* ------------------------------------------------------------------ */
+
+const TIPS = [
+  "Record a voice note at the end of each day — Droplet transcribes and summarises it for you.",
+  "Set up your targets and Droplet will automatically map your entries to them.",
+  "Generate a weekly recap to track your progress over time.",
+  "When meeting with your manager, ask Droplet to prepare a 1:1 draft from your accumulated entries.",
+  "When generating a review, you can use Droplet's recommendations or create your prompt to enquire the data in your own way.",
+  "Add your team to see how your behaviours compare against the rest of the team.",
+  "Prefer to record in another language, or get recaps in something other than English? Change it in Preferences.",
+  "Missed a day? No problem — just change the date when recording to log it for the right day.",
+];
 
 function HelpTab() {
   return (
-    <div className="space-y-3">
-      <a href="mailto:hello@droplet.app" className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft tap">
-        <Mail className="h-5 w-5 text-primary" />
-        <div className="flex-1">
-          <p className="text-sm font-semibold">Contact support</p>
-          <p className="text-xs text-muted-foreground">We'll get back within a day.</p>
+    <div className="space-y-5">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
+            <LifeBuoy className="h-5 w-5 text-muted-foreground" />
+          </div>
+          <div>
+            <p className="font-serif text-xl font-bold">Need a hand?</p>
+            <p className="text-sm text-muted-foreground">We're here to help — questions, feedback, or anything else.</p>
+          </div>
         </div>
-        <ExternalLink className="h-4 w-4 text-muted-foreground" />
-      </a>
+        <a
+          href="mailto:hello@droplet.app"
+          className="mt-4 inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background hover:bg-foreground/90"
+        >
+          <Mail className="h-4 w-4" /> Contact support
+        </a>
+      </div>
+
+      <div>
+        <p className="text-sm font-semibold">Quick Tips</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {TIPS.map((t, i) => (
+            <div key={i} className="flex items-start justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-soft">
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted">
+                  <Lightbulb className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tip</p>
+                  <p className="text-sm">{t}</p>
+                </div>
+              </div>
+              <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
