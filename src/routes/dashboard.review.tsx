@@ -1,11 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import ReviewView from "@/features/dashboard/ReviewView";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/dashboard/review")({
-  component: ReviewPage,
-  head: () => ({ meta: [{ title: "Generate Review — Droplet" }] }),
+  beforeLoad: () => { throw redirect({ to: "/app/behaviours" }); },
 });
-
-function ReviewPage() {
-  return <ReviewView />;
-}

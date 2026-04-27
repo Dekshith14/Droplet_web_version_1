@@ -22,19 +22,19 @@ function SignUp() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { if (user) nav({ to: "/dashboard" }); }, [user, nav]);
+  useEffect(() => { if (user) nav({ to: "/app" }); }, [user, nav]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email, password,
-      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      options: { emailRedirectTo: `${window.location.origin}/app` },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Account created! Welcome to Droplet.");
-    window.location.href = "/dashboard";
+    window.location.href = "/app";
   }
 
   return (

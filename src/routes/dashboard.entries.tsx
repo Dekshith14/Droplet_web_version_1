@@ -1,11 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
-import EntriesView from "@/features/dashboard/EntriesView";
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/dashboard/entries")({
-  component: EntriesPage,
-  head: () => ({ meta: [{ title: "My Entries — Droplet" }] }),
+  beforeLoad: () => { throw redirect({ to: "/app/timeline" }); },
 });
-
-function EntriesPage() {
-  return <EntriesView />;
-}

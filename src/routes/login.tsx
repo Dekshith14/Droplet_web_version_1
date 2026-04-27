@@ -22,7 +22,7 @@ function Login() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => { if (user) nav({ to: "/dashboard" }); }, [user, nav]);
+  useEffect(() => { if (user) nav({ to: "/app" }); }, [user, nav]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -32,8 +32,7 @@ function Login() {
     if (error) return toast.error(error.message);
     if (data.session) {
       toast.success("Welcome back!");
-      // Hard navigation ensures auth state is fully hydrated on dashboard
-      window.location.href = "/dashboard";
+      window.location.href = "/app";
     }
   }
 
