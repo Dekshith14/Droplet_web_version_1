@@ -78,7 +78,7 @@ function SettingsPage() {
     <div className="space-y-6">
       <h1 className="font-serif text-3xl font-bold sm:text-4xl">Settings</h1>
 
-      <div className="-mx-4 flex justify-center gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:justify-center sm:px-0">
         <div className="inline-flex rounded-full bg-card/60 p-1 shadow-soft">
           {TABS.map(t => (
             <button

@@ -108,12 +108,14 @@ function TimelinePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">Timeline</h1>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="rounded-full">
-              <Calendar className="mr-1 h-4 w-4" /> Filter dates
+              <Calendar className="mr-1 h-4 w-4" />
+              <span className="hidden sm:inline">Filter dates</span>
+              <span className="sm:hidden">Filter</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-auto p-0">
@@ -150,13 +152,13 @@ function TimelinePage() {
                 {visible.map(e => (
                   <li key={e.id} className="group flex items-start gap-2">
                     <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-foreground" />
-                    <span className="flex-1">
+                    <span className="min-w-0 flex-1 break-words">
                       {e.content}
                       <span className="ml-2 text-xs text-muted-foreground">
                         {categoryEmoji(e.category)} {categoryLabel(e.category)}
                       </span>
                     </span>
-                    <div className="flex shrink-0 gap-1 opacity-0 transition group-hover:opacity-100">
+                    <div className="flex shrink-0 gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                       <button
                         onClick={() => startEdit(e)}
                         className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
