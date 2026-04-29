@@ -22,7 +22,7 @@ function Landing() {
           <nav className="hidden items-center gap-6 text-sm md:flex">
             <Link to="/how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
             <Link to="/login" className="text-muted-foreground hover:text-foreground">Log in</Link>
-            <Link to="/signup"><Button size="sm" className="rounded-full">Get started</Button></Link>
+            <Link to="/signup"><Button size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90">Get started</Button></Link>
           </nav>
           <Link to="/login" className="text-sm font-medium md:hidden">Log in</Link>
         </div>
