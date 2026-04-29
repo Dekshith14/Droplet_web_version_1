@@ -104,7 +104,7 @@ function RecapPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">Recaps</h1>
         <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
           <DialogTrigger asChild>
@@ -140,13 +140,13 @@ function RecapPage() {
         </Dialog>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{total} {total === 1 ? "entry" : "entries"} this week</p>
         <div className="flex items-center gap-2">
           <button onClick={() => setOffset(o => o - 1)} className="rounded-full p-1.5 hover:bg-muted tap" aria-label="Previous week">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <p className="text-sm font-medium">{format(weekStart, "MMM d")} – {format(weekEnd, "MMM d")}</p>
+          <p className="whitespace-nowrap text-sm font-medium">{format(weekStart, "MMM d")} – {format(weekEnd, "MMM d")}</p>
           <button onClick={() => setOffset(o => Math.min(0, o + 1))} disabled={offset >= 0} className="rounded-full p-1.5 hover:bg-muted disabled:opacity-30 tap" aria-label="Next week">
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -175,10 +175,10 @@ function RecapPage() {
               <Button
                 onClick={() => gen.mutate()}
                 disabled={gen.isPending || total === 0}
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90"
+                className="w-full rounded-full bg-foreground text-background hover:bg-foreground/90 sm:w-auto"
               >
                 <Sparkles className="mr-1 h-4 w-4" />
-                {gen.isPending ? "Generating…" : "Generate this week's recap"}
+                {gen.isPending ? "Generating…" : "Generate weekly recap"}
               </Button>
               {total === 0 && (
                 <p className="mt-2 text-xs text-muted-foreground">Add entries first to generate a recap.</p>

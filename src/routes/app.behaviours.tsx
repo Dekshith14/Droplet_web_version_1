@@ -123,12 +123,14 @@ function BehavioursPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">Patterns</h1>
         <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="rounded-full">
-              <History className="mr-1 h-4 w-4" /> View Analyses
+              <History className="mr-1 h-4 w-4" />
+              <span className="hidden sm:inline">View Analyses</span>
+              <span className="sm:hidden">History</span>
             </Button>
           </DialogTrigger>
           <DialogContent className="max-h-[80vh] overflow-y-auto">
@@ -162,8 +164,8 @@ function BehavioursPage() {
         </Dialog>
       </div>
 
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="font-serif text-xl font-bold">Behaviours Analysis</h2>
           {analysis && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -171,8 +173,8 @@ function BehavioursPage() {
             </p>
           )}
         </div>
-        <Button onClick={() => gen.mutate()} disabled={gen.isPending} size="sm" className="rounded-full">
-          <Sparkles className="mr-1 h-4 w-4" /> {gen.isPending ? "Generating…" : "Generate new"}
+        <Button onClick={() => gen.mutate()} disabled={gen.isPending} size="sm" className="shrink-0 rounded-full">
+          <Sparkles className="mr-1 h-4 w-4" /> {gen.isPending ? "Generating…" : "Generate"}
         </Button>
       </div>
 
@@ -193,10 +195,10 @@ function BehavioursPage() {
 
       {analysis && (
         <>
-          <div className="grid grid-cols-3 gap-3">
-            <Stat label="Entries analysed" value={String(analysis.total_entries)} />
-            <Stat label="Behaviours found" value={String(observed.length)} />
-            <Stat label="Total signals" value={String(analysis.evidence.reduce((a, b) => a + b.examples.length, 0))} />
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <Stat label="Entries" value={String(analysis.total_entries)} />
+            <Stat label="Behaviours" value={String(observed.length)} />
+            <Stat label="Signals" value={String(analysis.evidence.reduce((a, b) => a + b.examples.length, 0))} />
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
@@ -216,18 +218,18 @@ function BehavioursPage() {
                 <button onClick={() => setChart("bars")} className={`rounded-full px-3 py-1 ${chart === "bars" ? "bg-card font-medium" : "text-muted-foreground"}`}>Bars</button>
               </div>
             </div>
-            <div className="h-72">
+            <div className="h-72 w-full overflow-hidden">
               <ResponsiveContainer>
                 {chart === "radar" ? (
-                  <RadarChart data={chartData}>
+                  <RadarChart data={chartData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
                     <PolarGrid stroke="oklch(0.85 0.01 80)" />
-                    <PolarAngleAxis dataKey="behaviour" tick={{ fontSize: 11, fill: "oklch(0.4 0.01 60)" }} />
+                    <PolarAngleAxis dataKey="behaviour" tick={{ fontSize: 10, fill: "oklch(0.4 0.01 60)" }} />
                     <PolarRadiusAxis angle={90} domain={[0, 5]} tick={false} axisLine={false} />
                     <Radar dataKey="score" stroke="oklch(0.65 0.20 28)" fill="oklch(0.65 0.20 28)" fillOpacity={0.4} />
                   </RadarChart>
                 ) : (
-                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 30 }}>
-                    <XAxis dataKey="behaviour" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" />
+                  <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 50 }}>
+                    <XAxis dataKey="behaviour" tick={{ fontSize: 9 }} interval={0} angle={-30} textAnchor="end" height={60} />
                     <YAxis domain={[0, 5]} tick={{ fontSize: 10 }} />
                     <Tooltip />
                     <Bar dataKey="score" fill="oklch(0.65 0.20 28)" radius={[6, 6, 0, 0]} />
@@ -320,12 +322,12 @@ function BehavioursPage() {
           )}
 
           <section className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-            <div className="flex items-center justify-between gap-3">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">Export this analysis</p>
                 <p className="text-xs text-muted-foreground">Copy the content or download it as a Markdown file.</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" className="rounded-full" onClick={copy}><Copy className="mr-1 h-4 w-4" /> Copy</Button>
                 <Button variant="outline" size="sm" className="rounded-full" onClick={download}><Download className="mr-1 h-4 w-4" /> Download</Button>
               </div>
