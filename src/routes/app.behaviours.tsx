@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { format, subDays, parseISO } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Sparkles, History, Copy, Download } from "lucide-react";
+import { Sparkles, History, Copy, Download, FileText } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -70,12 +71,29 @@ function BehavioursPage() {
     onError: (e: any) => toast.error(e.message ?? "Failed to generate"),
   });
 
-  // Try to parse latest stored review on first load
-  if (past.data && past.data.length > 0 && !analysis && !gen.isPending) {
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  // Parse latest stored review on first load (effect, not render)
+  useEffect(() => {
+    if (analysis || gen.isPending) return;
+    if (!past.data || past.data.length === 0) return;
     try {
       const p = JSON.parse(past.data[0].generated_text);
-      if (p.scores) setAnalysis(p);
+      if (p?.scores) setAnalysis(p);
     } catch { /* ignore */ }
+  }, [past.data, analysis, gen.isPending]);
+
+  function loadPast(text: string) {
+    try {
+      const p = JSON.parse(text);
+      if (p?.scores) {
+        setAnalysis(p);
+        setHistoryOpen(false);
+        toast.success("Loaded analysis");
+      }
+    } catch {
+      toast.error("Couldn't load this analysis");
+    }
   }
 
   const chartData = BEHAVIOURS.map(b => ({
@@ -107,9 +125,41 @@ function BehavioursPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-3xl font-bold sm:text-4xl">Patterns</h1>
-        <Button variant="outline" size="sm" className="rounded-full">
-          <History className="mr-1 h-4 w-4" /> View Analyses
-        </Button>
+        <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm" className="rounded-full">
+              <History className="mr-1 h-4 w-4" /> View Analyses
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="font-serif text-2xl">Past analyses</DialogTitle>
+            </DialogHeader>
+            {(past.data?.length ?? 0) === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">No analyses yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {past.data!.map(r => (
+                  <button
+                    key={r.id}
+                    onClick={() => loadPast(r.generated_text)}
+                    className="flex w-full items-center gap-3 rounded-xl border border-border p-3 text-left hover:bg-muted tap"
+                  >
+                    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">
+                        {format(parseISO(r.date_range_start), "MMM d")} – {format(parseISO(r.date_range_end), "MMM d, yyyy")}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Generated {format(parseISO(r.created_at), "MMM d, h:mm a")}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="flex items-start justify-between gap-3">
