@@ -22,7 +22,7 @@ function Landing() {
           <nav className="hidden items-center gap-6 text-sm md:flex">
             <Link to="/how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
             <Link to="/login" className="text-muted-foreground hover:text-foreground">Log in</Link>
-            <Link to="/signup"><Button size="sm" className="rounded-full">Get started</Button></Link>
+            <Link to="/signup"><Button size="sm" className="rounded-full bg-foreground text-background hover:bg-foreground/90">Get started</Button></Link>
           </nav>
           <Link to="/login" className="text-sm font-medium md:hidden">Log in</Link>
         </div>
@@ -30,20 +30,17 @@ function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 left-1/2 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-gradient-brand opacity-20 blur-3xl" />
-        </div>
         <div className="mx-auto max-w-3xl px-4 py-16 text-center md:py-24">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center"><Logo className="h-16 w-16" /></div>
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center text-foreground"><Logo className="h-16 w-16" /></div>
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-            Turn Daily Work into <span className="text-gradient-brand">Performance Review Evidence</span>
+            Turn Daily Work into <span className="block">Performance Review Evidence</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
             Log small wins daily. Droplet turns them into compelling performance review narratives — automatically.
           </p>
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center">
-            <Link to="/signup"><Button size="lg" className="w-full rounded-full bg-gradient-brand text-primary-foreground shadow-elegant tap sm:w-auto">Get Started Free <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
-            <Link to="/how-it-works"><Button size="lg" variant="outline" className="w-full rounded-full tap sm:w-auto">See How It Works</Button></Link>
+            <Link to="/signup"><Button size="lg" className="w-full rounded-full bg-foreground text-background hover:bg-foreground/90 tap sm:w-auto">Get Started Free <ArrowRight className="ml-2 h-4 w-4" /></Button></Link>
+            <Link to="/how-it-works"><Button size="lg" variant="outline" className="w-full rounded-full border-foreground/20 tap sm:w-auto">See How It Works</Button></Link>
           </div>
         </div>
       </section>
@@ -56,8 +53,8 @@ function Landing() {
             { icon: <Sparkles className="h-6 w-6" />, title: "AI-generated summaries", body: "Turn months of entries into a polished narrative." },
             { icon: <Flame className="h-6 w-6" />, title: "Track your streak", body: "Stay accountable with daily logging momentum." },
           ].map((f) => (
-            <div key={f.title} className="rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:shadow-elegant">
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-brand text-primary-foreground">{f.icon}</div>
+            <div key={f.title} className="rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:shadow-soft">
+              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-foreground text-background">{f.icon}</div>
               <h3 className="text-lg font-semibold">{f.title}</h3>
               <p className="mt-1.5 text-sm text-muted-foreground">{f.body}</p>
             </div>
