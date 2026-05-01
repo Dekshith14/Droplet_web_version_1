@@ -6,6 +6,8 @@ import { Mic, Plus, Lightbulb, ArrowRight } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerFooter } from "@/components/ui/drawer";
 import QuickLogForm from "@/features/dashboard/QuickLogForm";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app/")({
   component: HomePage,
@@ -22,9 +24,18 @@ const QUOTES = [
 
 function HomePage() {
   const { user } = useAuth();
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("profiles").select("display_name").eq("user_id", user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
   const [recordOpen, setRecordOpen] = useState(false);
   const [textOpen, setTextOpen] = useState(false);
-  const handle = user?.email?.split("@")[0] ?? "there";
+  const handle = profile?.display_name?.trim() || user?.email?.split("@")[0] || "there";
   const quote = QUOTES[new Date().getDate() % QUOTES.length];
 
   return (
