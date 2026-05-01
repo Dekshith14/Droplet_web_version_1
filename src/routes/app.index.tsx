@@ -6,6 +6,8 @@ import { Mic, Plus, Lightbulb, ArrowRight } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerFooter } from "@/components/ui/drawer";
 import QuickLogForm from "@/features/dashboard/QuickLogForm";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/app/")({
   component: HomePage,
