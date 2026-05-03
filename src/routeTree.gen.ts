@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WhatsNewRouteImport } from './routes/whats-new'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -17,6 +18,7 @@ import { Route as LogRouteImport } from './routes/log'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as EntriesRouteImport } from './routes/entries'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppIndexRouteImport } from './routes/app.index'
@@ -29,6 +31,11 @@ import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppRecapRouteImport } from './routes/app.recap'
 import { Route as AppBehavioursRouteImport } from './routes/app.behaviours'
 
+const WhatsNewRoute = WhatsNewRouteImport.update({
+  id: '/whats-new',
+  path: '/whats-new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
@@ -67,6 +74,11 @@ const EntriesRoute = EntriesRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -128,6 +140,7 @@ const AppBehavioursRoute = AppBehavioursRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/blog': typeof BlogRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -136,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/whats-new': typeof WhatsNewRoute
   '/app/behaviours': typeof AppBehavioursRoute
   '/app/recap': typeof AppRecapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -148,6 +162,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blog': typeof BlogRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -156,6 +171,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/whats-new': typeof WhatsNewRoute
   '/app/behaviours': typeof AppBehavioursRoute
   '/app/recap': typeof AppRecapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -170,6 +186,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/blog': typeof BlogRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/entries': typeof EntriesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -178,6 +195,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/review': typeof ReviewRoute
   '/signup': typeof SignupRoute
+  '/whats-new': typeof WhatsNewRoute
   '/app/behaviours': typeof AppBehavioursRoute
   '/app/recap': typeof AppRecapRoute
   '/app/settings': typeof AppSettingsRoute
@@ -193,6 +211,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/blog'
     | '/dashboard'
     | '/entries'
     | '/how-it-works'
@@ -201,6 +220,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/whats-new'
     | '/app/behaviours'
     | '/app/recap'
     | '/app/settings'
@@ -213,6 +233,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blog'
     | '/dashboard'
     | '/entries'
     | '/how-it-works'
@@ -221,6 +242,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/whats-new'
     | '/app/behaviours'
     | '/app/recap'
     | '/app/settings'
@@ -234,6 +256,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/app'
+    | '/blog'
     | '/dashboard'
     | '/entries'
     | '/how-it-works'
@@ -242,6 +265,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/review'
     | '/signup'
+    | '/whats-new'
     | '/app/behaviours'
     | '/app/recap'
     | '/app/settings'
@@ -256,6 +280,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  BlogRoute: typeof BlogRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   EntriesRoute: typeof EntriesRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -264,10 +289,18 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ReviewRoute: typeof ReviewRoute
   SignupRoute: typeof SignupRoute
+  WhatsNewRoute: typeof WhatsNewRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/whats-new': {
+      id: '/whats-new'
+      path: '/whats-new'
+      fullPath: '/whats-new'
+      preLoaderRoute: typeof WhatsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/signup': {
       id: '/signup'
       path: '/signup'
@@ -322,6 +355,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -443,6 +483,7 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  BlogRoute: BlogRoute,
   DashboardRoute: DashboardRouteWithChildren,
   EntriesRoute: EntriesRoute,
   HowItWorksRoute: HowItWorksRoute,
@@ -451,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ReviewRoute: ReviewRoute,
   SignupRoute: SignupRoute,
+  WhatsNewRoute: WhatsNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
