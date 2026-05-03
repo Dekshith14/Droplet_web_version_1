@@ -72,8 +72,8 @@ function Landing() {
           <Wordmark />
           <nav className="hidden items-center gap-7 text-sm md:flex">
             <Link to="/how-it-works" className="text-muted-foreground hover:text-foreground">How it works</Link>
-            <a href="#process" className="text-muted-foreground hover:text-foreground">Blog</a>
-            <a href="#whats-new" className="text-muted-foreground hover:text-foreground">What's New</a>
+            <Link to="/blog" className="text-muted-foreground hover:text-foreground">Blog</Link>
+            <Link to="/whats-new" className="text-muted-foreground hover:text-foreground">What's New</Link>
             <Link to="/login">
               <Button size="sm" variant="outline" className="rounded-full border-foreground/20 px-5">Login</Button>
             </Link>
